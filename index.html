@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار الذكاء والمنطق السريع</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #10b981;
+            --background-color: #f3f4f6;
+            --card-background: #ffffff;
+            --text-color: #1f2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: var(--card-background);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .progress-bar {
+            background-color: #e5e7eb;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress {
+            background-color: var(--primary-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            min-height: 50px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: right;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: #f5f3ff;
+        }
+
+        .result-screen {
+            display: none;
+        }
+
+        .score-badge {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin: 20px 0;
+        }
+
+        .btn-action {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+
+        .btn-action:hover {
+            background-color: #4338ca;
+        }
+
+        .btn-share {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-share:hover {
+            background-color: #059669;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- واجهة الاختبار -->
+    <div id="quiz-screen">
+        <h1 id="quiz-title">اختبار الذكاء السريع 🧠</h1>
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        <div class="question" id="question-text">جاري تحميل السؤال...</div>
+        <div class="options-container" id="options-box">
+            <!-- الخيارات ستظهر هنا برمجياً -->
+        </div>
+    </div>
+
+    <!-- واجهة النتيجة -->
+    <div id="result-screen" class="result-screen">
+        <h1>✨ انتهى الاختبار! ✨</h1>
+        <p>لقد أكملت جميع الأسئلة بنجاح. نتيجتك هي:</p>
+        <div class="score-badge"><span id="score-text">0</span> / <span id="total-text">0</span></div>
+        <p id="feedback-text">أداء رائع!</p>
+        <button class="btn-action btn-share" onclick="shareResult()">🔗 مشاركة النتيجة مع الأهل والأصدقاء</button>
+        <button class="btn-action" onclick="restartQuiz()">إعادة الاختبار</button>
+    </div>
+</div>
+
+<script>
+    // مصفوفة الأسئلة والإجابات
+    const questions = [
+        {
+            q: "ما هو الرقم التالي في هذه السلسلة؟ (2، 4، 8، 16، 32، ...)",
+            options: ["40", "48", "64", "50"],
+            correct: 2 // ترتيب الخيار الصحيح يبدأ من 0 (أي الخيار الثالث 64)
+        },
+        {
+            q: "إذا كانت 'الإصبع' بالنسبة لـ 'اليد'، هي مثل 'الورقة' بالنسبة لـ:",
+            options: ["الغابة", "الشجرة", "الزهرة", "الثمرة"],
+            correct: 1
+        },
+        {
+            q: "إذا كان عمر أب 40 عاماً وعمر ابنه 10 أعوام، بعد كم سنة يصبح عمر الأب ضعف عمر الابن تماماً؟",
+            options: ["10 سنوات", "15 سنة", "20 سنة", "25 سنة"],
+            correct: 2
+        },
+        {
+            q: "ما هي الكلمة المختلفة بين الكلمات التالية؟",
+            options: ["تفاح", "جزر", "برتقال", "مانجو"],
+            correct: 1
+        },
+        {
+            q: "بعض الأشهر فيها 31 يوماً، وبعضها الآخر فيه 30 يوماً، فكم شهراً في السنة يحتوي على 28 يوماً؟",
+            options: ["شهر واحد فقط", "6 أشهر", "12 شهراً", "لا يوجد"],
+            correct: 2
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionText = document.getElementById('question-text');
+    const optionsBox = document.getElementById('options-box');
+    const progress = document.getElementById('progress');
+    const scoreText = document.getElementById('score-text');
+    const totalText = document.getElementById('total-text');
+    const feedbackText = document.getElementById('feedback-text');
+
+    function startQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        quizScreen.style.display = 'block';
+        resultScreen.style.display = 'none';
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const currentQuestion = questions[currentQuestionIndex];
+        questionText.innerText = currentQuestion.q;
+        optionsBox.innerHTML = '';
+        
+        // تحديث شريط التقدم
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        progress.style.width = `${progressPercent}%`;
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => checkAnswer(index);
+            optionsBox.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedIndex) {
+        if (selectedIndex === questions[currentQuestionIndex].correct) {
+            score++;
+        }
+        
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        progress.style.width = '100%';
+        quizScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+        
+        scoreText.innerText = score;
+        totalText.innerText = questions.length;
+
+        // رسائل مخصصة حسب النتيجة
+        if (score === questions.length) {
+            feedbackText.innerText = "عبقري مذهل! إجاباتك كاملة وصحيحة 🎯";
+        } else if (score >= questions.length / 2) {
+            feedbackText.innerText = "أداء ممتاز جداً وذكاء منطقي عالٍ! 👍";
+        } else {
+            feedbackText.innerText = "محاولة جيدة، يمكنك إعادة الاختبار لتنشيط ذهنك! 🧠";
+        }
+    }
+
+    function shareResult() {
+        const shareText = `لقد حصلت على نتيجة (${score} من ${questions.length}) في اختبار الذكاء السريع! هل يمكنك التغلب على نتيجتي؟ جرب الاختبار الآن عبر الرابط!`;
+        
+        // استخدام خاصية المشاركة الأصلية للهواتف إذا كانت مدعومة، أو النسخ كبديل
+        if (navigator.share) {
+            navigator.share({
+                title: 'نتيجة اختبار الذكاء',
+                text: shareText,
+                url: window.location.href
+            }).catch(console.error);
+        } else {
+            // فتح واتساب مباشرة بنص النتيجة في حال عدم دعم المشاركة التلقائية
+            const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+    }
+
+    function restartQuiz() {
+        startQuiz();
+    }
+
+    // تشغيل الاختبار عند تحميل الصفحة
+    startQuiz();
+</script>
+
+</body>
+</html>
+
